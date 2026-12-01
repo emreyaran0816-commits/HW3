@@ -12,6 +12,7 @@ public partial class ContactViewModel : ObservableObject
 {
     private readonly CetContactDatabase _database;
     private bool _isLoaded;
+        private List<PhoneContact> _allContacts = [];
 
     public ContactViewModel(CetContactDatabase database)
     {
@@ -36,6 +37,22 @@ public partial class ContactViewModel : ObservableObject
     public partial string PhoneWarning { get; set; } = "";
 
     public bool HasPhoneWarning => PhoneWarning != "";
+    
+    [ObservableProperty]
+    public partial string SearchText { get; set; } = "";
+
+    // Runs automatically whenever the text in the search box changes.
+    partial void OnSearchTextChanged(string value)
+    {
+        try
+        {
+            ApplyFilter();
+        }
+        catch (Exception ex)
+        {
+            _ = ShowErrorAsync(ex);
+        }
+    }
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SaveButtonText))]
@@ -101,6 +118,9 @@ public partial class ContactViewModel : ObservableObject
                 contact.Id = SelectedContact.Id;
                 _database.Update(contact);
             }
+            
+            SearchText = ""; 
+
 
             ResetForm();
             LoadContacts();
@@ -178,11 +198,32 @@ public partial class ContactViewModel : ObservableObject
     // The helpers below are called inside the try-catch blocks above.
     private void LoadContacts()
     {
-        var contacts = _database.GetAll();
+        _allContacts = _database.GetAll();
+        ApplyFilter();
+    }
 
-        Contacts.Clear();
-        foreach (var contact in contacts)
-            Contacts.Add(contact);
+    private void ApplyFilter()
+    {
+        var matches = _allContacts
+            .Where(c => ContactSearch.Matches(c, SearchText))
+            .ToList();
+
+        // Do not keep a hidden contact selected, so it cannot be deleted by mistake.
+        if (SelectedContact != null && !matches.Contains(SelectedContact))
+            ResetForm();
+
+        // Change only what is different, so a visible contact stays selected.
+        for (int i = Contacts.Count - 1; i >= 0; i--)
+        {
+            if (!matches.Contains(Contacts[i]))
+                Contacts.RemoveAt(i);
+        }
+
+        for (int i = 0; i < matches.Count; i++)
+        {
+            if (i >= Contacts.Count || Contacts[i] != matches[i])
+                Contacts.Insert(i, matches[i]);
+        }
     }
 
     // Empty rows are skipped.
