@@ -30,6 +30,12 @@ public partial class ContactViewModel : ObservableObject
 
     [ObservableProperty]
     public partial string Email { get; set; } = "";
+    
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(HasPhoneWarning))]
+    public partial string PhoneWarning { get; set; } = "";
+
+    public bool HasPhoneWarning => PhoneWarning != "";
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(SaveButtonText))]
@@ -72,7 +78,12 @@ public partial class ContactViewModel : ObservableObject
     {
         try
         {
-            if (string.IsNullOrWhiteSpace(Name)) return;
+                        var warning = ContactValidator.Validate(Name, Email, GetFormPhones());
+            if (warning != null)
+            {
+                await ShowAlertAsync("Invalid input", warning);
+                return;
+            }
 
             var contact = new PhoneContact
             {
@@ -105,7 +116,11 @@ public partial class ContactViewModel : ObservableObject
     {
         try
         {
-            if (SelectedContact == null) return;
+                        if (SelectedContact == null)
+            {
+                await ShowAlertAsync("No contact selected", "Please select a contact to delete.");
+                return;
+            }
 
             _database.Delete(SelectedContact.Id);
             ResetForm();
@@ -189,6 +204,7 @@ public partial class ContactViewModel : ObservableObject
     {
         Name = contact?.Name ?? "";
         Email = contact?.Email ?? "";
+        PhoneWarning = "";
 
         Phones.Clear();
         if (contact != null)
@@ -202,7 +218,7 @@ public partial class ContactViewModel : ObservableObject
             Phones.Add(new PhoneEntry());
     }
 
-    private static async Task ShowErrorAsync(Exception ex)
+    public static async Task ShowErrorAsync(Exception ex)
     {
         Debug.WriteLine(ex);
 
