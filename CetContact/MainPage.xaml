@@ -11,7 +11,26 @@
         <!-- Form -->
         <VerticalStackLayout Grid.Row="0" Spacing="8">
             <Entry Placeholder="Name" Text="{Binding Name}" />
-            <Entry Placeholder="Phone" Keyboard="Telephone" Text="{Binding Phone}" />
+
+            <!-- Phone numbers: one row for each number -->
+            <ScrollView MaximumHeightRequest="160">
+                <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding Phones}">
+                    <BindableLayout.ItemTemplate>
+                        <DataTemplate x:DataType="models:PhoneEntry">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Entry Placeholder="Phone" Keyboard="Telephone" Text="{Binding Number}" />
+                                <Button Grid.Column="1"
+                                        Text="X"
+                                        BackgroundColor="IndianRed"
+                                        Command="{Binding RemovePhoneCommand, Source={RelativeSource AncestorType={x:Type vm:ContactViewModel}}, x:DataType=vm:ContactViewModel}"
+                                        CommandParameter="{Binding .}" />
+                            </Grid>
+                        </DataTemplate>
+                    </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
+            </ScrollView>
+            <Button Text="+ Add phone" Command="{Binding AddPhoneCommand}" HorizontalOptions="Start" />
+
             <Entry Placeholder="Email" Keyboard="Email" Text="{Binding Email}" />
 
             <HorizontalStackLayout Spacing="8">
@@ -34,7 +53,7 @@
                 <DataTemplate x:DataType="models:PhoneContact">
                     <VerticalStackLayout Padding="8">
                         <Label Text="{Binding Name}" FontAttributes="Bold" FontSize="16" />
-                        <Label Text="{Binding PhoneNumber}" />
+                        <Label Text="{Binding PhonesText}" />
                         <Label Text="{Binding Email}" TextColor="Gray" />
                     </VerticalStackLayout>
                 </DataTemplate>
