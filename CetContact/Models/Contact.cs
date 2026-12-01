@@ -12,4 +12,10 @@ public class PhoneContact
     public string? PhoneNumber { get; set; }
     [MaxLength(200)]
     public string? Email { get; set; }
+
+    [Ignore]
+    public List<PhoneEntry> Phones { get; set; } = [];
+
+    [Ignore]
+    public string PhonesText => string.Join(", ", Phones.Select(p => p.Number));
 }
