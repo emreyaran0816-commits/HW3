@@ -19,13 +19,10 @@ public partial class ContactViewModel : ObservableObject
         _database = database;
     }
 
-    // ObservableCollection tells the list on screen when items are added/removed.
     public ObservableCollection<PhoneContact> Contacts { get; } = [];
 
-    // The phone rows in the form. There is always at least one row.
     public ObservableCollection<PhoneEntry> Phones { get; } = [new PhoneEntry()];
 
-    // [ObservableProperty] generates the property-changed code for us.
     [ObservableProperty]
     public partial string Name { get; set; } = "";
 
@@ -41,7 +38,6 @@ public partial class ContactViewModel : ObservableObject
     [ObservableProperty]
     public partial string SearchText { get; set; } = "";
 
-    // Runs automatically whenever the text in the search box changes.
     partial void OnSearchTextChanged(string value)
     {
         try
@@ -60,7 +56,6 @@ public partial class ContactViewModel : ObservableObject
 
     public string SaveButtonText => SelectedContact == null ? "Add" : "Update";
 
-    // Runs automatically when SelectedContact changes: copy its values into the form.
     partial void OnSelectedContactChanged(PhoneContact? value)
     {
         try
@@ -73,7 +68,6 @@ public partial class ContactViewModel : ObservableObject
         }
     }
 
-    // MainPage calls this when it appears, so alerts can be shown.
     public async Task InitializeAsync()
     {
         try
@@ -89,7 +83,6 @@ public partial class ContactViewModel : ObservableObject
         }
     }
 
-    // [RelayCommand] generates a "SaveCommand" property that buttons can bind to.
     [RelayCommand]
     private async Task SaveAsync()
     {
@@ -195,7 +188,6 @@ public partial class ContactViewModel : ObservableObject
         }
     }
 
-    // The helpers below are called inside the try-catch blocks above.
     private void LoadContacts()
     {
         _allContacts = _database.GetAll();
@@ -208,11 +200,9 @@ public partial class ContactViewModel : ObservableObject
             .Where(c => ContactSearch.Matches(c, SearchText))
             .ToList();
 
-        // Do not keep a hidden contact selected, so it cannot be deleted by mistake.
         if (SelectedContact != null && !matches.Contains(SelectedContact))
             ResetForm();
 
-        // Change only what is different, so a visible contact stays selected.
         for (int i = Contacts.Count - 1; i >= 0; i--)
         {
             if (!matches.Contains(Contacts[i]))
@@ -226,7 +216,6 @@ public partial class ContactViewModel : ObservableObject
         }
     }
 
-    // Empty rows are skipped.
     private List<PhoneEntry> GetFormPhones()
     {
         return Phones
@@ -250,7 +239,6 @@ public partial class ContactViewModel : ObservableObject
         Phones.Clear();
         if (contact != null)
         {
-            // Use copies, so the saved contact does not change before Update is pressed.
             foreach (var phone in contact.Phones)
                 Phones.Add(new PhoneEntry { Number = phone.Number });
         }
@@ -263,7 +251,6 @@ public partial class ContactViewModel : ObservableObject
     {
         Debug.WriteLine(ex);
 
-        // Database errors already have a clear message for the user.
         var message = ex is InvalidOperationException
             ? ex.Message
             : "Something went wrong. Please try again.";

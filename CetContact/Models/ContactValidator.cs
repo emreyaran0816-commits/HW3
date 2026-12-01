@@ -9,7 +9,6 @@ public static class ContactValidator
     private const string EmailPattern =
         @"^[A-Za-z0-9_%+-]+(\.[A-Za-z0-9_%+-]+)*@([A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?\.)+[A-Za-z]{2,}$";
 
-    // Returns a warning message, or null if everything is valid.
     public static string? Validate(string? name, string? email, List<PhoneEntry> phones)
     {
         if (string.IsNullOrWhiteSpace(name))
@@ -30,7 +29,6 @@ public static class ContactValidator
         if (phones.Select(p => p.Number).Distinct().Count() != phones.Count)
             return "The same phone number was entered more than once.";
 
-        // Email is optional, but it must be valid if it is entered.
         if (!string.IsNullOrWhiteSpace(email) && !IsValidEmail(email.Trim()))
             return "Please enter a valid email address (e.g., user@domain.com).";
 

@@ -16,7 +16,7 @@ public partial class MainPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
-        await _viewModel.InitializeAsync(); // Errors are handled inside this method.
+        await _viewModel.InitializeAsync();
     }
     
     private void OnPhoneTextChanged(object? sender, TextChangedEventArgs e)
@@ -38,7 +38,7 @@ public partial class MainPage : ContentPage
             }
 
             _viewModel.PhoneWarning = "Phone numbers can contain digits only.";
-            entry.Text = digits; // This runs the method again.
+            entry.Text = digits;
         }
         catch (Exception ex)
         {
